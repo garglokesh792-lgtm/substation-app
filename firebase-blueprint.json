@@ -1,0 +1,295 @@
+{
+  "entities": {
+    "Unit": {
+      "title": "Unit",
+      "description": "Top-level organizational unit for substations",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Name of the unit" },
+        "lastUpdatedBy": { "type": "string", "description": "User who last updated this record" },
+        "lastUpdatedAt": { "type": "string", "format": "date-time", "description": "Timestamp of the last update" }
+      },
+      "required": ["name", "lastUpdatedBy", "lastUpdatedAt"]
+    },
+    "Substation": {
+      "title": "Substation",
+      "description": "Electrical substation within a unit",
+      "type": "object",
+      "properties": {
+        "unitId": { "type": "string", "description": "Reference to the parent unit" },
+        "name": { "type": "string", "description": "Name of the substation" },
+        "location": { "type": "string", "description": "Location of the substation" },
+        "lastUpdatedBy": { "type": "string", "description": "User who last updated this record" },
+        "lastUpdatedAt": { "type": "string", "format": "date-time", "description": "Timestamp of the last update" }
+      },
+      "required": ["unitId", "name", "lastUpdatedBy", "lastUpdatedAt"]
+    },
+    "Panel": {
+      "title": "Panel",
+      "description": "HT or LT panel within a substation",
+      "type": "object",
+      "properties": {
+        "substationId": { "type": "string", "description": "Reference to the parent substation" },
+        "name": { "type": "string", "description": "Name of the panel" },
+        "type": { "type": "string", "enum": ["HT", "LT"], "description": "Type of panel" },
+        "lastUpdatedBy": { "type": "string", "description": "User who last updated this record" },
+        "lastUpdatedAt": { "type": "string", "format": "date-time", "description": "Timestamp of the last update" }
+      },
+      "required": ["substationId", "name", "type", "lastUpdatedBy", "lastUpdatedAt"]
+    },
+    "Feeder": {
+      "title": "Feeder",
+      "description": "Electrical feeder within a panel",
+      "type": "object",
+      "properties": {
+        "panelId": { "type": "string", "description": "Reference to the parent panel" },
+        "name": { "type": "string", "description": "Name of the feeder" },
+        "feederNo": { "type": "string", "description": "Feeder Number" },
+        "voltageLevel": { "type": "string", "description": "Voltage level of the feeder" },
+        "feederType": { "type": "string", "enum": ["Motor", "Outgoing", "Transformer", "Incomer", "Buscoupler", "VFD", "Heater", "Desalter"], "description": "Type of feeder" },
+        "details": { 
+          "type": "object", 
+          "description": "Dynamic details based on feeder type",
+          "properties": {
+            "kw": { "type": "string", "description": "KW for Motor" },
+            "flc": { "type": "string", "description": "FLC for Motor" },
+            "currentRating": { "type": "string", "description": "Current Rating for Outgoing" },
+            "voltageRatio": { "type": "string", "description": "Voltage Ratio for Transformer" },
+            "mva": { "type": "string", "description": "MVA for Transformer" }
+          }
+        },
+        "lcsTbDetails": { "type": "string", "description": "LCS TB details" },
+        "processTripTbDetails": { "type": "string", "description": "Process Trip TB details" },
+        "startTbDetails": { "type": "string", "description": "Start TB details" },
+        "lastUpdatedBy": { "type": "string", "description": "User who last updated this record" },
+        "lastUpdatedAt": { "type": "string", "format": "date-time", "description": "Timestamp of the last update" }
+      },
+      "required": ["panelId", "name", "feederType", "lastUpdatedBy", "lastUpdatedAt"]
+    },
+    "Relay": {
+      "title": "Relay",
+      "description": "Protection relay associated with a feeder",
+      "type": "object",
+      "properties": {
+        "feederId": { "type": "string", "description": "Reference to the parent feeder" },
+        "name": { "type": "string", "description": "Relay Name" },
+        "make": { "type": "string", "description": "Relay Make" },
+        "modelNo": { "type": "string", "description": "Model No." },
+        "code": { "type": "string", "description": "Relay Code" },
+        "otherDetails": {
+          "type": "object",
+          "description": "Additional relay and tripping details",
+          "properties": {
+            "interTripping": {
+              "type": "object",
+              "properties": {
+                "available": { "type": "string", "enum": ["Yes", "No"] },
+                "logicType": { "type": "string", "enum": ["Soft logic", "Hard logic"] },
+                "tbDetail": { "type": "string" }
+              }
+            },
+            "processTrip": {
+              "type": "object",
+              "properties": {
+                "available": { "type": "string", "enum": ["Yes", "No"] },
+                "tbDetails": { "type": "string" }
+              }
+            },
+            "lcsTrip": {
+              "type": "object",
+              "properties": {
+                "available": { "type": "string", "enum": ["Yes", "No"] },
+                "tbDetails": { "type": "string" }
+              }
+            },
+            "dcsTrip": {
+              "type": "object",
+              "properties": {
+                "available": { "type": "string", "enum": ["Yes", "No"] },
+                "tbDetails": { "type": "string" }
+              }
+            }
+          }
+        },
+        "lastUpdatedBy": { "type": "string", "description": "User who last updated this record" },
+        "lastUpdatedAt": { "type": "string", "format": "date-time", "description": "Timestamp of the last update" }
+      },
+      "required": ["feederId", "lastUpdatedBy", "lastUpdatedAt"]
+    },
+    "Document": {
+      "title": "Document",
+      "description": "Drawing or document associated with a feeder",
+      "type": "object",
+      "properties": {
+        "feederId": { "type": "string", "description": "Reference to the parent feeder" },
+        "name": { "type": "string", "description": "Name of the document" },
+        "url": { "type": "string", "description": "URL or Data URL of the document" },
+        "category": { "type": "string", "enum": ["Drawing", "Other"], "description": "Category of document" },
+        "format": { "type": "string", "enum": ["PDF", "Image"], "description": "Format of document" },
+        "type": { "type": "string", "description": "Type of document (legacy field)" },
+        "uploadedBy": { "type": "string", "description": "User who uploaded the document" },
+        "uploadedAt": { "type": "string", "format": "date-time", "description": "Timestamp of the upload" }
+      },
+      "required": ["feederId", "name", "url", "category", "format", "uploadedBy", "uploadedAt"]
+    },
+    "Note": {
+      "title": "Note",
+      "description": "Note or update associated with a feeder",
+      "type": "object",
+      "properties": {
+        "feederId": { "type": "string", "description": "Reference to the parent feeder" },
+        "content": { "type": "string", "description": "Text content of the note" },
+        "imageUrl": { "type": "string", "description": "Optional image URL" },
+        "lastUpdatedBy": { "type": "string", "description": "User who added the note" },
+        "lastUpdatedAt": { "type": "string", "format": "date-time", "description": "Timestamp" }
+      },
+      "required": ["feederId", "content", "lastUpdatedBy", "lastUpdatedAt"]
+    },
+    "PendingJob": {
+      "title": "PendingJob",
+      "description": "Pending job or task associated with a feeder",
+      "type": "object",
+      "properties": {
+        "feederId": { "type": "string", "description": "Reference to the parent feeder" },
+        "content": { "type": "string", "description": "Description of the job" },
+        "imageUrl": { "type": "string", "description": "Optional image URL" },
+        "status": { "type": "string", "enum": ["Pending", "Completed"], "description": "Status of the job" },
+        "lastUpdatedBy": { "type": "string", "description": "User who added the job" },
+        "lastUpdatedAt": { "type": "string", "format": "date-time", "description": "Timestamp" }
+      },
+      "required": ["feederId", "content", "status", "lastUpdatedBy", "lastUpdatedAt"]
+    },
+    "RelaySetting": {
+      "title": "RelaySetting",
+      "description": "Detailed protection settings for a relay",
+      "type": "object",
+      "properties": {
+        "relayId": { "type": "string", "description": "Reference to the parent relay" },
+        "ctRatio": { "type": "string", "description": "Main CT Ratio for the relay" },
+        "phaseOvercurrent": {
+          "type": "object",
+          "properties": {
+            "s1Pickup": { "type": "string" },
+            "s1Curve": { "type": "string" },
+            "s1TimeDial": { "type": "string" },
+            "s2Pickup": { "type": "string" },
+            "s2Curve": { "type": "string" },
+            "s2TimeDial": { "type": "string" }
+          }
+        },
+        "earthFault": {
+          "type": "object",
+          "properties": {
+            "s1Pickup": { "type": "string" },
+            "s1Curve": { "type": "string" },
+            "s1TimeDial": { "type": "string" },
+            "s2Pickup": { "type": "string" },
+            "s2Curve": { "type": "string" },
+            "s2TimeDial": { "type": "string" }
+          }
+        },
+        "differential": {
+          "type": "object",
+          "properties": {
+            "pickup": { "type": "string" },
+            "slope1": { "type": "string" },
+            "slope2": { "type": "string" }
+          }
+        },
+        "distance": {
+          "type": "object",
+          "properties": {
+            "zone1Reach": { "type": "string" },
+            "zone1Time": { "type": "string" },
+            "zone2Reach": { "type": "string" },
+            "zone2Time": { "type": "string" },
+            "zone3Reach": { "type": "string" },
+            "zone3Time": { "type": "string" }
+          }
+        },
+        "thermal": {
+          "type": "object",
+          "properties": {
+            "pickup": { "type": "string" },
+            "timeConstant": { "type": "string" }
+          }
+        },
+        "startSupervision": {
+          "type": "object",
+          "properties": {
+            "current": { "type": "string" },
+            "time": { "type": "string" }
+          }
+        },
+        "nps": {
+          "type": "object",
+          "properties": {
+            "pickup": { "type": "string" },
+            "timeDelay": { "type": "string" }
+          }
+        },
+        "lockedRotor": {
+          "type": "object",
+          "properties": {
+            "pickup": { "type": "string" },
+            "timeDelay": { "type": "string" }
+          }
+        },
+        "stall": {
+          "type": "object",
+          "properties": {
+            "pickup": { "type": "string" },
+            "timeDelay": { "type": "string" }
+          }
+        },
+        "cbct": {
+          "type": "object",
+          "properties": {
+            "available": { "type": "string", "enum": ["Yes", "No"] },
+            "ctRatio": { "type": "string" },
+            "setting": { "type": "string" },
+            "timeDelay": { "type": "string" }
+          }
+        },
+        "underVoltage": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "string", "enum": ["Yes", "No"] },
+            "source": { "type": "string", "enum": ["Bus PT", "Line PT", "Feeder numerical relay"] },
+            "ptRatio": { "type": "string" },
+            "setting": { "type": "string" },
+            "timeDelay": { "type": "string" }
+          }
+        },
+        "lastUpdatedBy": { "type": "string" },
+        "lastUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["relayId", "lastUpdatedBy", "lastUpdatedAt"]
+    },
+    "ChangeHistory": {
+      "title": "ChangeHistory",
+      "description": "Audit log of changes made to feeders or settings",
+      "type": "object",
+      "properties": {
+        "feederId": { "type": "string", "description": "Reference to the parent feeder" },
+        "category": { "type": "string", "description": "Category of change (e.g., Protection, Feeder Details)" },
+        "changedBy": { "type": "string", "description": "User who made the change" },
+        "changedAt": { "type": "string", "format": "date-time", "description": "Timestamp of change" },
+        "summary": { "type": "string", "description": "Brief summary of what was changed" }
+      },
+      "required": ["feederId", "category", "changedBy", "changedAt"]
+    }
+  },
+  "firestore": {
+    "/units/{unitId}": { "schema": "Unit", "description": "Collection of units" },
+    "/substations/{substationId}": { "schema": "Substation", "description": "Collection of substations" },
+    "/panels/{panelId}": { "schema": "Panel", "description": "Collection of panels" },
+    "/feeders/{feederId}": { "schema": "Feeder", "description": "Collection of feeders" },
+    "/relays/{relayId}": { "schema": "Relay", "description": "Collection of relays" },
+    "/documents/{docId}": { "schema": "Document", "description": "Collection of documents" },
+    "/notes/{noteId}": { "schema": "Note", "description": "Collection of notes" },
+    "/pendingJobs/{jobId}": { "schema": "PendingJob", "description": "Collection of pending jobs" },
+    "/relaySettings/{settingId}": { "schema": "RelaySetting", "description": "Collection of relay settings" },
+    "/changeHistory/{historyId}": { "schema": "ChangeHistory", "description": "Collection of audit logs" }
+  }
+}

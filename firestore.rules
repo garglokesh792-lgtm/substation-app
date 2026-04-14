@@ -1,0 +1,122 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Unit: { name: string, lastUpdatedBy: string, lastUpdatedAt: timestamp }
+    // Substation: { unitId: string, name: string, location: string, lastUpdatedBy: string, lastUpdatedAt: timestamp }
+    // Panel: { substationId: string, name: string, type: string (HT/LT), lastUpdatedBy: string, lastUpdatedAt: timestamp }
+    // Feeder: { panelId: string, name: string, feederNo: string, voltageLevel: string, feederType: string, details: map, lcsTbDetails: string, processTripTbDetails: string, startTbDetails: string, lastUpdatedBy: string, lastUpdatedAt: timestamp }
+    // Relay: { feederId: string, name: string, make: string, modelNo: string, code: string, lastUpdatedBy: string, lastUpdatedAt: timestamp }
+    // Document: { feederId: string, name: string, url: string, type: string, uploadedBy: string, uploadedAt: timestamp }
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isValidString(val, min, max) {
+      return val is string && val.size() >= min && val.size() <= max;
+    }
+
+    function isValidTimestamp(val) {
+      return val is timestamp;
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    // Allow public read as explicitly requested
+    match /{document=**} {
+      allow read: if true;
+    }
+
+    match /units/{unitId} {
+      allow create, update: if hasRequiredFields(request.resource.data, ['name', 'lastUpdatedBy', 'lastUpdatedAt']) &&
+                              isValidString(request.resource.data.name, 1, 100) &&
+                              isValidString(request.resource.data.lastUpdatedBy, 1, 100) &&
+                              isValidTimestamp(request.resource.data.lastUpdatedAt);
+      allow delete: if true;
+    }
+
+    match /substations/{substationId} {
+      allow create, update: if hasRequiredFields(request.resource.data, ['unitId', 'name', 'lastUpdatedBy', 'lastUpdatedAt']) &&
+                              isValidString(request.resource.data.unitId, 1, 100) &&
+                              isValidString(request.resource.data.name, 1, 100) &&
+                              isValidString(request.resource.data.lastUpdatedBy, 1, 100) &&
+                              isValidTimestamp(request.resource.data.lastUpdatedAt);
+      allow delete: if true;
+    }
+
+    match /panels/{panelId} {
+      allow create, update: if hasRequiredFields(request.resource.data, ['substationId', 'name', 'type', 'lastUpdatedBy', 'lastUpdatedAt']) &&
+                              isValidString(request.resource.data.substationId, 1, 100) &&
+                              isValidString(request.resource.data.name, 1, 100) &&
+                              request.resource.data.type in ['HT', 'LT'] &&
+                              isValidString(request.resource.data.lastUpdatedBy, 1, 100) &&
+                              isValidTimestamp(request.resource.data.lastUpdatedAt);
+      allow delete: if true;
+    }
+
+    match /feeders/{feederId} {
+      allow create, update: if hasRequiredFields(request.resource.data, ['panelId', 'name', 'feederType', 'lastUpdatedBy', 'lastUpdatedAt']) &&
+                              isValidString(request.resource.data.panelId, 1, 100) &&
+                              isValidString(request.resource.data.name, 1, 100) &&
+                              request.resource.data.feederType in ['Motor', 'Outgoing', 'Transformer', 'Incomer', 'Buscoupler', 'VFD', 'Heater', 'Desalter'] &&
+                              isValidString(request.resource.data.lastUpdatedBy, 1, 100) &&
+                              isValidTimestamp(request.resource.data.lastUpdatedAt);
+      allow delete: if true;
+    }
+
+    match /relays/{relayId} {
+      allow create, update: if hasRequiredFields(request.resource.data, ['feederId', 'lastUpdatedBy', 'lastUpdatedAt']) &&
+                              isValidString(request.resource.data.feederId, 1, 100) &&
+                              isValidString(request.resource.data.lastUpdatedBy, 1, 100) &&
+                              isValidTimestamp(request.resource.data.lastUpdatedAt);
+      allow delete: if true;
+    }
+
+    match /documents/{docId} {
+      allow create, update: if hasRequiredFields(request.resource.data, ['feederId', 'name', 'url', 'category', 'format', 'uploadedBy', 'uploadedAt']) &&
+                              isValidString(request.resource.data.feederId, 1, 100) &&
+                              isValidString(request.resource.data.name, 1, 100) &&
+                              isValidString(request.resource.data.url, 1, 2000000) &&
+                              request.resource.data.category in ['Drawing', 'Other'] &&
+                              request.resource.data.format in ['PDF', 'Image'] &&
+                              isValidString(request.resource.data.uploadedBy, 1, 100) &&
+                              isValidTimestamp(request.resource.data.uploadedAt);
+      allow delete: if true;
+    }
+
+    match /notes/{noteId} {
+      allow create, update: if hasRequiredFields(request.resource.data, ['feederId', 'content', 'lastUpdatedBy', 'lastUpdatedAt']) &&
+                              isValidString(request.resource.data.feederId, 1, 100) &&
+                              isValidString(request.resource.data.content, 1, 5000) &&
+                              isValidString(request.resource.data.lastUpdatedBy, 1, 100) &&
+                              isValidTimestamp(request.resource.data.lastUpdatedAt);
+      allow delete: if true;
+    }
+
+    match /pendingJobs/{jobId} {
+      allow create, update: if hasRequiredFields(request.resource.data, ['feederId', 'content', 'status', 'lastUpdatedBy', 'lastUpdatedAt']) &&
+                              isValidString(request.resource.data.feederId, 1, 100) &&
+                              isValidString(request.resource.data.content, 1, 5000) &&
+                              request.resource.data.status in ['Pending', 'Completed'] &&
+                              isValidString(request.resource.data.lastUpdatedBy, 1, 100) &&
+                              isValidTimestamp(request.resource.data.lastUpdatedAt);
+      allow delete: if true;
+    }
+
+    match /relaySettings/{settingId} {
+      allow create, update: if hasRequiredFields(request.resource.data, ['relayId', 'lastUpdatedBy', 'lastUpdatedAt']) &&
+                              isValidString(request.resource.data.relayId, 1, 100) &&
+                              isValidString(request.resource.data.lastUpdatedBy, 1, 100) &&
+                              isValidTimestamp(request.resource.data.lastUpdatedAt);
+      allow delete: if true;
+    }
+  }
+}

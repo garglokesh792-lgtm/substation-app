@@ -1,0 +1,5 @@
+{
+  "name": "Substation Asset Manager",
+  "description": "A hierarchical management system for electrical substation infrastructure, including units, panels, feeders, and relays with detailed protection settings and document management.",
+  "requestFramePermissions": []
+}
